@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi Browser Video Monitoring Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="[cdnjs.cloudflare.com](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css)">
+    <script src="[cdn.jsdelivr.net](https://cdn.jsdelivr.net/npm/hls.js@latest)"></script>
+</head>
+<body>
+    <!-- Landing Screen -->
+    <div id="landing-screen" class="landing-screen">
+        <div class="landing-content">
+            <div class="landing-logo">
+                <i class="fas fa-tv"></i>
+                <div class="logo-glow"></div>
+            </div>
+            <h1 class="landing-title">Multi Browser Video Monitoring Dashboard</h1>
+            <p class="landing-subtitle">Simultaneously monitor video playback across 20 browser environments</p>
+            <div class="landing-features">
+                <div class="feature-item">
+                    <i class="fas fa-desktop"></i>
+                    <span>20 Browser Profiles</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-play-circle"></i>
+                    <span>Multi-Format Support</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Real-time Monitoring</span>
+                </div>
+            </div>
+            <button id="enter-dashboard" class="enter-btn">
+                <span>Enter Dashboard</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        <div class="landing-bg-effects">
+            <div class="bg-circle circle-1"></div>
+            <div class="bg-circle circle-2"></div>
+            <div class="bg-circle circle-3"></div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="dashboard hidden">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="nav-left">
+                <div class="logo">
+                    <i class="fas fa-tv"></i>
+                    <span>MultiView</span>
+                </div>
+            </div>
+            <div class="nav-center">
+                <div class="url-input-container">
+                    <i class="fas fa-link"></i>
+                    <input type="text" id="video-url" placeholder="Paste video URL (MP4, M3U8, YouTube, Vimeo)">
+                    <button id="add-video-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        <span>Add Video</span>
+                    </button>
+                </div>
+            </div>
+            <div class="nav-right">
+                <button id="theme-toggle" class="icon-btn" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="settings-btn" class="icon-btn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Statistics Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-play"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="active-players">0</span>
+                    <span class="stat-label">Active Players</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="total-views">0</span>
+                    <span class="stat-label">Total Views</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon success">
+                    <i class="fas fa-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="online-players">0</span>
+                    <span class="stat-label">Online</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="progress-bar">
+                        <div class="progress-fill cpu-progress" id="cpu-bar"></div>
+                    </div>
+                    <span class="stat-label">CPU <span id="cpu-value">0%</span></span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-memory"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="progress-bar">
+                        <div class="progress-fill memory-progress" id="memory-bar"></div>
+                    </div>
+                    <span class="stat-label">Memory <span id="memory-value">0%</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="control-group">
+                <span class="control-label">Global Controls</span>
+                <div class="control-buttons">
+                    <button class="control-btn" id="play-all" title="Play All">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="control-btn" id="pause-all" title="Pause All">
+                        <i class="fas fa-pause"></i>
+                    </button>
+                    <button class="control-btn" id="reload-all" title="Reload All">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="control-btn" id="mute-all" title="Mute All">
+                        <i class="fas fa-volume-mute"></i>
+                    </button>
+                    <button class="control-btn" id="unmute-all" title="Unmute All">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button class="control-btn" id="fullscreen-toggle" title="Fullscreen Mode">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="control-group">
+                <span class="control-label">Filter</span>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="desktop">Desktop</button>
+                    <button class="filter-btn" data-filter="mobile">Mobile</button>
+                    <button class="filter-btn" data-filter="chrome">Chrome</button>
+                    <button class="filter-btn" data-filter="firefox">Firefox</button>
+                    <button class="filter-btn" data-filter="safari">Safari</button>
+                </div>
+            </div>
+            <div class="control-group">
+                <span class="control-label">Options</span>
+                <div class="option-buttons">
+                    <label class="toggle-option">
+                        <input type="checkbox" id="autoplay-toggle">
+                        <span>Auto-play</span>
+                    </label>
+                </div>
+            </div>
+            <div class="control-group">
+                <span class="control-label">Export</span>
+                <div class="export-buttons">
+                    <button class="export-btn" id="export-profiles">
+                        <i class="fas fa-download"></i>
+                        Profiles
+                    </button>
+                    <button class="export-btn" id="export-session">
+                        <i class="fas fa-download"></i>
+                        Session
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monitoring Section -->
+        <div class="monitoring-section">
+            <div class="monitor-item">
+                <i class="fas fa-check-circle success"></i>
+                <span>Running: <strong id="running-count">0</strong></span>
+            </div>
+            <div class="monitor-item">
+                <i class="fas fa-times-circle danger"></i>
+                <span>Failed: <strong id="failed-count">0</strong></span>
+            </div>
+            <div class="monitor-item">
+                <i class="fas fa-wifi"></i>
+                <span>Network: <strong id="network-status">Online</strong></span>
+            </div>
+            <div class="monitor-item">
+                <i class="fas fa-clock"></i>
+                <span>Playback: <strong id="playback-time">00:00:00</strong></span>
+            </div>
+            <div class="monitor-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>FPS: <strong id="fps-indicator">60</strong></span>
+            </div>
+        </div>
+
+        <!-- Player Grid -->
+        <div class="player-grid" id="player-grid">
+            <!-- Player cards will be dynamically inserted here -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state">
+            <i class="fas fa-video-slash"></i>
+            <h3>No Video Added</h3>
+            <p>Paste a video URL above to start monitoring across 20 browser environments</p>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="modal-close" id="close-settings">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label>Default Volume</label>
+                    <input type="range" id="default-volume" min="0" max="100" value="50">
+                    <span id="volume-display">50%</span>
+                </div>
+                <div class="setting-group">
+                    <label>Grid Columns (Desktop)</label>
+                    <select id="grid-columns">
+                        <option value="3">3 Columns</option>
+                        <option value="4">4 Columns</option>
+                        <option value="5" selected>5 Columns</option>
+                        <option value="6">6 Columns</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="show-ua-details" checked>
+                        Show User-Agent Details
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="lazy-loading" checked>
+                        Enable Lazy Loading
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
